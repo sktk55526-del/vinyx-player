@@ -48,6 +48,7 @@ import com.rusttune.player.ui.theme.LocalRustTuneColors
 fun SettingsScreen(
     currentVersionText: String,
     updateUrl: String,
+    useChinaMirror: Boolean,
     updateStatusText: String?,
     updateProgress: Float?,
     minDurationSecs: Int,
@@ -59,6 +60,7 @@ fun SettingsScreen(
     excludedFolders: List<String>,
     activeDeviceKey: String,
     onUpdateUrlChange: (String) -> Unit,
+    onUseChinaMirrorChange: (Boolean) -> Unit,
     onCheckUpdateClick: (Boolean) -> Unit,
     onAddScanFolderClick: () -> Unit,
     onRemoveScanFolder: (String) -> Unit,
@@ -138,11 +140,37 @@ fun SettingsScreen(
                     value = updateUrl,
                     onValueChange = onUpdateUrlChange,
                     label = { Text("更新源地址 (version.json)") },
-                    placeholder = { Text("http://192.168.1.x:8765/version.json") },
+                    placeholder = { Text("https://raw.githubusercontent.com/.../version.json") },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
                 )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(
+                        onClick = { onUpdateUrlChange("https://raw.githubusercontent.com/sktk55526-del/vinyx-player/main/version.json") },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text("GitHub 远程源", maxLines = 1)
+                    }
+                    OutlinedButton(
+                        onClick = { onUpdateUrlChange("http://192.168.2.63:8765/version.json") },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text("电脑局域网源", maxLines = 1)
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "国内加速下载（自动切换 GitHub 镜像）",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.contentPrimary,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Switch(checked = useChinaMirror, onCheckedChange = onUseChinaMirrorChange)
+                }
                 if (updateProgress != null) {
                     LinearProgressIndicator(
                         progress = { updateProgress },

@@ -1,8 +1,8 @@
 ﻿param(
     [int]$Port = 8765,
-    [int]$VersionCode = 12,
-    [string]$VersionName = "1.3.0",
-    [string]$Notes = "v1.3.0 在线封面与双语同步歌词匹配：支持 LRCLIB + 网易云双源同步/双语歌词、iTunes + 网易云高清专辑封面，离线持久化缓存 + 曲库一键批量补全"
+    [int]$VersionCode = 13,
+    [string]$VersionName = "1.3.1",
+    [string]$Notes = "v1.3.1 内置国内 GitHub 镜像加速与自动故障切换（gh-proxy / ghfast / jsDelivr），新增 GitHub 远程源与电脑局域网源一键切换及实时下载速度显示"
 )
 
 $ErrorActionPreference = "Stop"

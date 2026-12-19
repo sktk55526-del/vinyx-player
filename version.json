@@ -1,6 +1,6 @@
 {
-  "versionCode": 12,
-  "versionName": "1.3.0",
-  "notes": "Vinyx 留声 v1.3.0：Rust 48kHz 无损引擎、CUE 分轨、10 段 EQ + AutoEQ、A-B 复读、多播放队列、车机 MediaLibraryService、联网高清封面与双语歌词匹配",
-  "apkUrl": "https://github.com/sktk55526-del/vinyx-player/releases/download/v1.3.0/vinyx-v1.3.0.apk"
+  "versionCode": 13,
+  "versionName": "1.3.1",
+  "notes": "Vinyx 留声 v1.3.1：内置国内 GitHub 镜像加速下载（自动故障切换多镜像与直连、显示当前镜像节点与实时下载速度），默认切换 GitHub 远程更新源并新增一键切换远程/局域网更新源按钮",
+  "apkUrl": "https://github.com/sktk55526-del/vinyx-player/releases/download/v1.3.1/vinyx-v1.3.1.apk"
 }

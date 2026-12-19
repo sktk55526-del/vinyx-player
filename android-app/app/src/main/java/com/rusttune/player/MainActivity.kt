@@ -218,12 +218,25 @@ class MainActivity : ComponentActivity() {
 
     fun loadUpdateUrl(): String {
         val prefs = getSharedPreferences("rusttune_prefs", Context.MODE_PRIVATE)
-        return prefs.getString("update_manifest_url", "http://192.168.1.100:8765/version.json") ?: ""
+        return prefs.getString(
+            "update_manifest_url",
+            "https://raw.githubusercontent.com/sktk55526-del/vinyx-player/main/version.json",
+        ) ?: "https://raw.githubusercontent.com/sktk55526-del/vinyx-player/main/version.json"
     }
 
     fun saveUpdateUrl(url: String) {
         val prefs = getSharedPreferences("rusttune_prefs", Context.MODE_PRIVATE)
         prefs.edit().putString("update_manifest_url", url.trim()).apply()
+    }
+
+    fun loadUseChinaMirror(): Boolean {
+        val prefs = getSharedPreferences("rusttune_prefs", Context.MODE_PRIVATE)
+        return prefs.getBoolean("use_china_mirror", true)
+    }
+
+    fun saveUseChinaMirror(enabled: Boolean) {
+        val prefs = getSharedPreferences("rusttune_prefs", Context.MODE_PRIVATE)
+        prefs.edit().putBoolean("use_china_mirror", enabled).apply()
     }
 
     fun loadMinDurationSecs(): Int {
@@ -305,6 +318,7 @@ private fun RustTuneRootScreen(activity: MainActivity) {
     var batchMatchJob by remember { mutableStateOf<Job?>(null) }
     var scanStatus by remember { mutableStateOf<String?>(null) }
     var updateUrl by remember { mutableStateOf(activity.loadUpdateUrl()) }
+    var useChinaMirror by remember { mutableStateOf(activity.loadUseChinaMirror()) }
     var updateStatus by remember { mutableStateOf<String?>(null) }
     var updateProgress by remember { mutableStateOf<Float?>(null) }
     var lyrics by remember { mutableStateOf<List<LyricLine>>(emptyList()) }
@@ -794,6 +808,7 @@ private fun RustTuneRootScreen(activity: MainActivity) {
                     3 -> SettingsScreen(
                         currentVersionText = "v${activity.currentVersionName()} (Build ${activity.currentVersionCode()})",
                         updateUrl = updateUrl,
+                        useChinaMirror = useChinaMirror,
                         updateStatusText = updateStatus,
                         updateProgress = updateProgress,
                         minDurationSecs = minDurationSecs,
@@ -808,10 +823,14 @@ private fun RustTuneRootScreen(activity: MainActivity) {
                             updateUrl = url
                             activity.saveUpdateUrl(url)
                         },
+                        onUseChinaMirrorChange = { enabled ->
+                            useChinaMirror = enabled
+                            activity.saveUseChinaMirror(enabled)
+                        },
                         onCheckUpdateClick = { forceInstall ->
                             scope.launch {
-                                updateStatus = "正在检查更新…"
-                                val res = AppUpdater.fetchUpdateInfo(updateUrl)
+                                updateStatus = if (useChinaMirror) "正在检查更新（已启用国内镜像加速）…" else "正在检查更新…"
+                                val res = AppUpdater.fetchUpdateInfo(updateUrl, useChinaMirror)
                                 res.onFailure { err ->
                                     updateStatus = "检查失败：${err.message}"
                                 }.onSuccess { info ->
@@ -819,14 +838,30 @@ private fun RustTuneRootScreen(activity: MainActivity) {
                                     if (!forceInstall && info.versionCode <= localCode) {
                                         updateStatus = "当前已是最新版（v${info.versionName} / Build ${info.versionCode}）"
                                     } else {
-                                        updateStatus = "发现 v${info.versionName}：${info.notes}，正在下载…"
+                                        var activeMirror = if (useChinaMirror) "镜像测速中" else "直连"
+                                        updateStatus = "发现 v${info.versionName}：${info.notes}，正在连接下载…"
                                         updateProgress = 0f
-                                        val dlRes = AppUpdater.downloadAndInstallApk(activity, info.apkUrl) { p ->
-                                            scope.launch(Dispatchers.Main) { updateProgress = p }
-                                        }
+                                        val dlRes = AppUpdater.downloadAndInstallApk(
+                                            context = activity,
+                                            apkUrl = info.apkUrl,
+                                            useChinaMirror = useChinaMirror,
+                                            onProgress = { p, speedMb ->
+                                                scope.launch(Dispatchers.Main) {
+                                                    updateProgress = p
+                                                    val pct = (p * 100).toInt()
+                                                    updateStatus = "正在通过 [$activeMirror] 下载 v${info.versionName}：$pct%（${"%.1f".format(speedMb)} MB/s）"
+                                                }
+                                            },
+                                            onMirrorSelected = { label ->
+                                                activeMirror = label
+                                                scope.launch(Dispatchers.Main) {
+                                                    updateStatus = "已连通 [$label]，正在下载 v${info.versionName}…"
+                                                }
+                                            },
+                                        )
                                         updateProgress = null
                                         dlRes.onSuccess {
-                                            updateStatus = "下载完成，已拉起系统安装器！"
+                                            updateStatus = "下载完成（源：$activeMirror），已拉起系统安装器！"
                                         }.onFailure { dlErr ->
                                             updateStatus = "下载失败：${dlErr.message}"
                                         }
