@@ -1,0 +1,6 @@
+{
+  "versionCode": 12,
+  "versionName": "1.3.0",
+  "notes": "Vinyx 留声 v1.3.0：Rust 48kHz 无损引擎、CUE 分轨、10 段 EQ + AutoEQ、A-B 复读、多播放队列、车机 MediaLibraryService、联网高清封面与双语歌词匹配",
+  "apkUrl": "https://github.com/sktk55526-del/vinyx-player/releases/download/v1.3.0/vinyx-v1.3.0.apk"
+}

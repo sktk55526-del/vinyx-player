@@ -1,0 +1,13 @@
+rust-core/target/
+android-app/.gradle/
+android-app/build/
+android-app/app/build/
+android-app/local.properties
+android-app/app/src/main/jniLibs/
+*.apk
+*.so
+*.img
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
